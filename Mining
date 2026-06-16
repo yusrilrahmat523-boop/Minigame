@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mining Mini Game</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#1b1b1b;
+    color:white;
+}
+
+.container{
+    max-width:450px;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:#2a2a2a;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:disabled{
+    background:#555;
+}
+
+.progress{
+    width:100%;
+    height:20px;
+    background:#444;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.bar{
+    width:0%;
+    height:100%;
+    background:lime;
+}
+
+h2{
+    text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>⛏️ Mining Game</h2>
+
+<div class="card">
+Coin : <span id="coin">0</span><br>
+Level : <span id="level">1</span><br>
+EXP : <span id="exp">0</span>/100<br>
+Energy : <span id="energy">10</span>/10
+</div>
+
+<div class="card">
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+<br>
+
+<button id="mineBtn" onclick="mine()">
+⛏️ Mulai Mining
+</button>
+
+<p id="status">Siap menambang.</p>
+</div>
+
+<div class="card">
+
+<h3>🎒 Inventory</h3>
+
+Stone :
+<span id="stone">0</span><br>
+
+Iron :
+<span id="iron">0</span><br>
+
+Gold :
+<span id="gold">0</span><br>
+
+Diamond :
+<span id="diamond">0</span>
+
+</div>
+
+</div>
+
+<script>
+
+if(window.Telegram){
+Telegram.WebApp.ready();
+Telegram.WebApp.expand();
+}
+
+let game={
+coin:0,
+level:1,
+exp:0,
+energy:10,
+stone:0,
+iron:0,
+gold:0,
+diamond:0
+};
+
+function load(){
+
+let save=localStorage.getItem("mining");
+
+if(save){
+game=JSON.parse(save);
+}
+
+update();
+
+}
+
+function save(){
+localStorage.setItem("mining",JSON.stringify(game));
+}
+
+function update(){
+
+coin.innerHTML=game.coin;
+level.innerHTML=game.level;
+exp.innerHTML=game.exp;
+energy.innerHTML=game.energy;
+
+stone.innerHTML=game.stone;
+iron.innerHTML=game.iron;
+gold.innerHTML=game.gold;
+diamond.innerHTML=game.diamond;
+
+}
+
+function mine(){
+
+if(game.energy<=0){
+status.innerHTML="Energy habis.";
+return;
+}
+
+mineBtn.disabled=true;
+
+game.energy--;
+
+let p=0;
+
+let timer=setInterval(()=>{
+
+p+=5;
+
+bar.style.width=p+"%";
+
+if(p>=100){
+
+clearInterval(timer);
+
+bar.style.width="0%";
+
+reward();
+
+mineBtn.disabled=false;
+
+}
+
+},100);
+
+}
+
+function reward(){
+
+let r=Math.random();
+
+if(r<0.60){
+
+game.stone++;
+game.coin+=5;
+status.innerHTML="🪨 Mendapat Stone";
+
+}
+
+else if(r<0.85){
+
+game.iron++;
+game.coin+=12;
+status.innerHTML="⛓️ Mendapat Iron";
+
+}
+
+else if(r<0.97){
+
+game.gold++;
+game.coin+=25;
+status.innerHTML="🥇 Mendapat Gold";
+
+}
+
+else{
+
+game.diamond++;
+game.coin+=100;
+status.innerHTML="💎 Diamond ditemukan!";
+
+}
+
+game.exp+=20;
+
+if(game.exp>=100){
+
+game.exp=0;
+
+game.level++;
+
+game.energy=10;
+
+status.innerHTML+="<br>🎉 Level Naik!";
+
+}
+
+update();
+
+save();
+
+}
+
+load();
+
+</script>
+
+</body>
+</html>
